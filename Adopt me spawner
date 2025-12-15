@@ -1,0 +1,47 @@
+-- Pet Spawner (Server-Side, Non-Visual)
+
+local ServerStorage = game:GetService("ServerStorage")
+local Players = game:GetService("Players")
+
+local petsFolder = ServerStorage:WaitForChild("Pets")
+local spawnFolder = workspace:WaitForChild("PetSpawns")
+
+-- Get random spawn location
+local function getRandomSpawn()
+	local spawns = spawnFolder:GetChildren()
+	if #spawns == 0 then return nil end
+	return spawns[math.random(1, #spawns)]
+end
+
+-- Spawn pet for player
+local function spawnPet(player, petName)
+	local petTemplate = petsFolder:FindFirstChild(petName)
+	if not petTemplate then
+		warn("Pet not found:", petName)
+		return
+	end
+
+	local pet = petTemplate:Clone()
+	pet.Name = player.Name .. "_Pet"
+
+	local spawnPoint = getRandomSpawn()
+	if spawnPoint then
+		pet:SetPrimaryPartCFrame(spawnPoint.CFrame)
+	else
+		pet:SetPrimaryPartCFrame(CFrame.new(0, 5, 0))
+	end
+
+	pet.Parent = workspace
+
+	-- Optional: tag owner
+	local owner = Instance.new("ObjectValue")
+	owner.Name = "Owner"
+	owner.Value = player
+	owner.Parent = pet
+end
+
+-- Example: auto-spawn pet when player joins
+Players.PlayerAdded:Connect(function(player)
+	task.wait(2)
+	spawnPet(player, "Dog") -- change to your pet name
+end)
